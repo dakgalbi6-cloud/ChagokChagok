@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { useAccounts } from "../lib/accounts";
 import type { Account } from "../types";
 import { formatKRW } from "../lib/format";
 import AccountModal from "../components/AccountModal";
@@ -9,7 +8,7 @@ export default function AssetsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Account | undefined>(undefined);
 
-  const accounts = useLiveQuery(() => db.accounts.toArray(), []);
+  const accounts = useAccounts();
 
   const assets = (accounts ?? []).filter((a) => a.kind === "asset");
   const liabilities = (accounts ?? []).filter((a) => a.kind === "liability");

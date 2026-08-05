@@ -1,18 +1,15 @@
 import { useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { useFixedItems } from "../lib/fixedItems";
+import { useTransactions } from "../lib/transactions";
 import { computeBudgetCarryover, computeBudgetStatus, isBudgetItem } from "../lib/budgets";
 import { formatKRW } from "../lib/format";
 import { TAG_LABEL } from "../lib/categories";
 
 export default function BudgetOverviewCard({ monthKey }: { monthKey: string }) {
   const [collapsed, setCollapsed] = useState(false);
-  const fixedItems = useLiveQuery(() => db.fixedItems.toArray(), []);
-  const monthTx = useLiveQuery(
-    () => db.transactions.where("date").between(`${monthKey}-01`, `${monthKey}-31`, true, true).toArray(),
-    [monthKey]
-  );
-  const allTx = useLiveQuery(() => db.transactions.toArray(), []);
+  const fixedItems = useFixedItems();
+  const monthTx = useTransactions((q) => q.gte("date", `${monthKey}-01`).lte("date", `${monthKey}-31`), [monthKey]);
+  const allTx = useTransactions();
 
   const budgetItems = (fixedItems ?? []).filter(
     (f) =>

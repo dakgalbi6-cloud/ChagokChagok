@@ -1,5 +1,5 @@
 import { useState } from "react";
-import db from "../db";
+import { addAccount, deleteAccount, updateAccount } from "../lib/accounts";
 import type { Account, AccountKind } from "../types";
 import { ACCOUNT_CATEGORIES } from "../lib/categories";
 import Modal from "./Modal";
@@ -27,9 +27,9 @@ export default function AccountModal({ editing, onClose }: { editing?: Account; 
     try {
       const payload = { name: name.trim(), kind, category, balance: numBalance, memo, updatedAt: Date.now() };
       if (editing?.id != null) {
-        await db.accounts.update(editing.id, payload);
+        await updateAccount(editing.id, payload);
       } else {
-        await db.accounts.add(payload);
+        await addAccount(payload);
       }
       onClose();
     } finally {
@@ -41,7 +41,7 @@ export default function AccountModal({ editing, onClose }: { editing?: Account; 
     if (editing?.id == null) return;
     setSaving(true);
     try {
-      await db.accounts.delete(editing.id);
+      await deleteAccount(editing.id);
       onClose();
     } finally {
       setSaving(false);

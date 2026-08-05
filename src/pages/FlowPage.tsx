@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { useSavingsAccounts } from "../lib/savingsAccounts";
+import { useFixedItems } from "../lib/fixedItems";
+import { useTransactions } from "../lib/transactions";
 import { dayjs, monthKey } from "../lib/date";
 import { getFlowRange, shiftFlowAnchor, type FlowMode } from "../lib/flowRange";
 import { computeFlowForTag, type PersonFlow } from "../lib/flow";
@@ -56,13 +57,13 @@ export default function FlowPage() {
   const [savingsModalOpen, setSavingsModalOpen] = useState(false);
   const [editingSavings, setEditingSavings] = useState<SavingsAccount | undefined>(undefined);
 
-  const savingsAccounts = useLiveQuery(() => db.savingsAccounts.toArray(), []);
+  const savingsAccounts = useSavingsAccounts();
   const activeSavings = (savingsAccounts ?? []).filter((a) => a.active);
   const savingsProgress = useMemo(() => activeSavings.map((a) => computeSavingsProgress(a)), [activeSavings]);
   const totalAccrued = useMemo(() => savingsProgress.reduce((s, p) => s + p.accrued, 0), [savingsProgress]);
 
-  const fixedItems = useLiveQuery(() => db.fixedItems.toArray(), []);
-  const allTx = useLiveQuery(() => db.transactions.toArray(), []);
+  const fixedItems = useFixedItems();
+  const allTx = useTransactions();
 
   // 총 자산 is a snapshot as of right now, independent of the day/week/month/year/전체 filter below.
   const nowMonthKey = monthKey(dayjs());

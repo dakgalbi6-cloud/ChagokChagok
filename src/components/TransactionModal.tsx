@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { addTransaction, deleteTransaction, updateTransaction } from "../lib/transactions";
+import { useFixedItems } from "../lib/fixedItems";
 import type { Tag, Transaction, TxType } from "../types";
 import { TAG_LABEL, useCategoryNames } from "../lib/categories";
 import { activeBudgetItemsFor } from "../lib/budgets";
@@ -31,7 +31,7 @@ export default function TransactionModal({
   const [saving, setSaving] = useState(false);
   const [managingCategories, setManagingCategories] = useState(false);
 
-  const fixedItems = useLiveQuery(() => db.fixedItems.toArray(), []);
+  const fixedItems = useFixedItems();
   const activeBudgets = useMemo(
     () => activeBudgetItemsFor(fixedItems ?? [], date.slice(0, 7)),
     [fixedItems, date]
@@ -72,7 +72,7 @@ export default function TransactionModal({
             ? null
             : budgetSelection;
       if (editing?.id != null) {
-        await db.transactions.update(editing.id, {
+        await updateTransaction(editing.id, {
           date,
           type,
           amount: numAmount,
@@ -82,7 +82,7 @@ export default function TransactionModal({
           budgetItemId,
         });
       } else {
-        await db.transactions.add({
+        await addTransaction({
           date,
           type,
           amount: numAmount,
@@ -104,7 +104,7 @@ export default function TransactionModal({
     if (editing?.id == null) return;
     setSaving(true);
     try {
-      await db.transactions.delete(editing.id);
+      await deleteTransaction(editing.id);
       onClose();
     } finally {
       setSaving(false);

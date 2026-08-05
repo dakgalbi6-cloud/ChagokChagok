@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { useTransactions } from "../lib/transactions";
+import { useFixedItems } from "../lib/fixedItems";
 import { dayjs, monthKey } from "../lib/date";
 import { formatKRW } from "../lib/format";
 import { isCommittedTransaction } from "../lib/budgets";
@@ -16,8 +16,8 @@ interface MonthRow {
 }
 
 export default function SavingsPage() {
-  const tx = useLiveQuery(() => db.transactions.toArray(), []);
-  const fixedItems = useLiveQuery(() => db.fixedItems.toArray(), []);
+  const tx = useTransactions();
+  const fixedItems = useFixedItems();
 
   const currentMonthKey = monthKey(dayjs());
 

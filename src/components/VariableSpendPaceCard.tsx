@@ -1,14 +1,14 @@
 import { useMemo } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { useTransactions } from "../lib/transactions";
+import { useFixedItems } from "../lib/fixedItems";
 import { dayjs, monthKey } from "../lib/date";
 import { formatKRW } from "../lib/format";
 import { isCommittedTransaction } from "../lib/budgets";
 import BarTrendChart from "./charts/BarTrendChart";
 
 export default function VariableSpendPaceCard() {
-  const tx = useLiveQuery(() => db.transactions.toArray(), []);
-  const fixedItems = useLiveQuery(() => db.fixedItems.toArray(), []);
+  const tx = useTransactions();
+  const fixedItems = useFixedItems();
 
   const data = useMemo(() => {
     if (!tx) return null;

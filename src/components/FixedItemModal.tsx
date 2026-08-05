@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import db from "../db";
+import { addFixedItem, deleteFixedItem, updateFixedItem } from "../lib/fixedItems";
+import { bulkDeleteTransactions, fetchTransactions, updateTransaction } from "../lib/transactions";
 import type { AmountHistoryEntry, FixedItem, Tag, TxType } from "../types";
 import { TAG_LABEL, useCategoryNames } from "../lib/categories";
 import { amountForMonth } from "../lib/budgets";
@@ -99,34 +100,30 @@ export default function FixedItemModal({
         memo,
       };
       if (editing?.id != null) {
-        await db.fixedItems.update(editing.id, payload);
+        await updateFixedItem(editing.id, payload);
         const wasFlat = !editing.budgetCategories?.length;
         if (isBudget && wasFlat) {
           // Flat → budget: this month's already-generated flat row is now stale, since budgets don't count flat rows.
-          const stale = await db.transactions
-            .where("fixedItemId")
-            .equals(editing.id)
-            .filter((t) => t.isFixed && t.date >= `${currentMonth}-01`)
-            .primaryKeys();
-          if (stale.length > 0) await db.transactions.bulkDelete(stale);
+          const stale = (await fetchTransactions((q) => q.eq("fixed_item_id", editing.id))).filter(
+            (t) => t.isFixed && t.date >= `${currentMonth}-01`
+          );
+          if (stale.length > 0) await bulkDeleteTransactions(stale.map((t) => t.id!));
         } else if (!isBudget && amountChanged && amountHistory) {
           // A flat bill's amount changed: any month from effectiveMonth through now may already have
           // an auto-generated transaction carrying the old amount. Correct it in place so the ledger
           // and the committed total (which reads the same history) never disagree.
-          const affected = await db.transactions
-            .where("fixedItemId")
-            .equals(editing.id)
-            .filter((t) => t.isFixed && t.date.slice(0, 7) >= effectiveMonth && t.date.slice(0, 7) <= currentMonth)
-            .toArray();
+          const affected = (await fetchTransactions((q) => q.eq("fixed_item_id", editing.id))).filter(
+            (t) => t.isFixed && t.date.slice(0, 7) >= effectiveMonth && t.date.slice(0, 7) <= currentMonth
+          );
           for (const t of affected) {
             const correct = amountForMonth({ ...editing, amountHistory }, t.date.slice(0, 7));
             if (t.id != null && t.amount !== correct) {
-              await db.transactions.update(t.id, { amount: correct });
+              await updateTransaction(t.id, { amount: correct });
             }
           }
         }
       } else {
-        await db.fixedItems.add(payload);
+        await addFixedItem(payload);
       }
       onClose();
     } finally {
@@ -138,7 +135,7 @@ export default function FixedItemModal({
     if (editing?.id == null) return;
     setSaving(true);
     try {
-      await db.fixedItems.delete(editing.id);
+      await deleteFixedItem(editing.id);
       onClose();
     } finally {
       setSaving(false);

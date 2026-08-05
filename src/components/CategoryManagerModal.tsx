@@ -1,15 +1,12 @@
 import { useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { addCategory, deleteCategory, swapCategoryOrder, useCategories } from "../lib/categories";
 import type { TxType } from "../types";
 import Modal from "./Modal";
 
 export default function CategoryManagerModal({ type, onClose }: { type: TxType; onClose: () => void }) {
-  const categories = useLiveQuery(() => db.categories.where("type").equals(type).sortBy("order"), [type]);
+  const list = useCategories(type);
   const [newName, setNewName] = useState("");
   const [error, setError] = useState("");
-
-  const list = categories ?? [];
 
   async function handleAdd() {
     const name = newName.trim();
@@ -20,13 +17,13 @@ export default function CategoryManagerModal({ type, onClose }: { type: TxType; 
     }
     setError("");
     const maxOrder = list.reduce((m, c) => Math.max(m, c.order), -1);
-    await db.categories.add({ type, name, order: maxOrder + 1 });
+    await addCategory(type, name, maxOrder + 1);
     setNewName("");
   }
 
   async function handleDelete(id?: number) {
     if (id == null || list.length <= 1) return;
-    await db.categories.delete(id);
+    await deleteCategory(id);
   }
 
   async function handleMove(index: number, dir: -1 | 1) {
@@ -35,10 +32,7 @@ export default function CategoryManagerModal({ type, onClose }: { type: TxType; 
     const a = list[index];
     const b = list[target];
     if (a.id == null || b.id == null) return;
-    await db.transaction("rw", db.categories, async () => {
-      await db.categories.update(a.id!, { order: b.order });
-      await db.categories.update(b.id!, { order: a.order });
-    });
+    await swapCategoryOrder(a, b);
   }
 
   return (

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
 import { buildMonthGrid, dayjs, monthKey, todayStr, WEEKDAY_LABELS } from "../lib/date";
-import { ensureFixedTransactionsForMonth } from "../lib/fixedItems";
+import { ensureFixedTransactionsForMonth, useFixedItems } from "../lib/fixedItems";
+import { useTransactions } from "../lib/transactions";
 import { getRange } from "../lib/dashboardRange";
 import { formatKRW, formatKRWShort } from "../lib/format";
 import { TAG_LABEL } from "../lib/categories";
@@ -31,22 +30,15 @@ export default function CalendarPage() {
     ensureFixedTransactionsForMonth(mKey);
   }, [mKey]);
 
-  const monthTx = useLiveQuery(
-    () =>
-      db.transactions
-        .where("date")
-        .between(`${mKey}-01`, `${mKey}-31`, true, true)
-        .toArray(),
-    [mKey]
-  );
-  const fixedItems = useLiveQuery(() => db.fixedItems.toArray(), []);
+  const monthTx = useTransactions((q) => q.gte("date", `${mKey}-01`).lte("date", `${mKey}-31`), [mKey]);
+  const fixedItems = useFixedItems();
 
   // Widened by a month so income flagged "다음 달 생활비 기준" (funds next month) can be pulled in
   // from the prior month — only used for the top income figure, never dayTotals/scopedTx, which
   // must keep showing each transaction on its real date.
   const prevMonthKey = monthKey(month.subtract(1, "month"));
-  const incomeWideTx = useLiveQuery(
-    () => db.transactions.where("date").between(`${prevMonthKey}-01`, `${mKey}-31`, true, true).toArray(),
+  const incomeWideTx = useTransactions(
+    (q) => q.gte("date", `${prevMonthKey}-01`).lte("date", `${mKey}-31`),
     [prevMonthKey, mKey]
   );
 

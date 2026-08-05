@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { updateFixedItem, useFixedItems } from "../lib/fixedItems";
 import type { FixedItem } from "../types";
 import { formatKRW } from "../lib/format";
 import { TAG_LABEL } from "../lib/categories";
@@ -12,7 +11,7 @@ export default function FixedItemsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<FixedItem | undefined>(undefined);
 
-  const items = useLiveQuery(() => db.fixedItems.toArray(), []);
+  const items = useFixedItems();
   const currentMonthKey = monthKey(dayjs());
 
   const incomeItems = (items ?? []).filter((i) => i.type === "income");
@@ -31,11 +30,11 @@ export default function FixedItemsPage() {
   }
   async function toggleActive(item: FixedItem) {
     if (item.id == null) return;
-    await db.fixedItems.update(item.id, { active: !item.active });
+    await updateFixedItem(item.id, { active: !item.active });
   }
   async function toggleShowOnCalendar(item: FixedItem) {
     if (item.id == null) return;
-    await db.fixedItems.update(item.id, { showOnCalendar: item.showOnCalendar === false });
+    await updateFixedItem(item.id, { showOnCalendar: item.showOnCalendar === false });
   }
 
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import db from "../db";
+import { addSavingsAccount, deleteSavingsAccount, updateSavingsAccount } from "../lib/savingsAccounts";
 import type { SavingsAccount, Tag } from "../types";
 import { TAG_LABEL } from "../lib/categories";
 import { dayjs, todayStr } from "../lib/date";
@@ -38,9 +38,9 @@ export default function SavingsAccountModal({
         memo,
       };
       if (editing?.id != null) {
-        await db.savingsAccounts.update(editing.id, payload);
+        await updateSavingsAccount(editing.id, payload);
       } else {
-        await db.savingsAccounts.add(payload);
+        await addSavingsAccount(payload);
       }
       onClose();
     } finally {
@@ -52,7 +52,7 @@ export default function SavingsAccountModal({
     if (editing?.id == null) return;
     setSaving(true);
     try {
-      await db.savingsAccounts.delete(editing.id);
+      await deleteSavingsAccount(editing.id);
       onClose();
     } finally {
       setSaving(false);

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import db from "../db";
+import { useTransactions } from "../lib/transactions";
+import { useFixedItems } from "../lib/fixedItems";
 import { dayjs } from "../lib/date";
 import { bucketTooltipLabel, getRange, shiftAnchor, type PeriodType } from "../lib/dashboardRange";
 import { formatKRW } from "../lib/format";
@@ -44,11 +44,8 @@ export default function DashboardPage() {
   // Widened by a month so income flagged "다음 달 생활비 기준" (funds next month) can be pulled in
   // from just before the range — filterTxForBudgetRange below trims it back to the real range.
   const wideRangeStart = dayjs(range.rangeStart).subtract(1, "month").format("YYYY-MM-DD");
-  const tx = useLiveQuery(
-    () => db.transactions.where("date").between(wideRangeStart, range.rangeEnd, true, true).toArray(),
-    [wideRangeStart, range.rangeEnd]
-  );
-  const fixedItems = useLiveQuery(() => db.fixedItems.toArray(), []);
+  const tx = useTransactions((q) => q.gte("date", wideRangeStart).lte("date", range.rangeEnd), [wideRangeStart, range.rangeEnd]);
+  const fixedItems = useFixedItems();
 
   const filteredTx = useMemo(() => {
     const inRange = filterTxForBudgetRange(tx ?? [], fixedItems ?? [], range.rangeStart, range.rangeEnd);
