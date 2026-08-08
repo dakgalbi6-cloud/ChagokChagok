@@ -37,3 +37,9 @@ export function lastDayOfMonth(monthKeyStr: string): number {
 export function clampDayInMonth(monthKeyStr: string, day: number): number {
   return Math.min(day, lastDayOfMonth(monthKeyStr));
 }
+
+/** The real "YYYY-MM-DD" of a month's last day — unlike a hardcoded "-31", valid as an
+ * inclusive upper bound for any month (28/29/30/31 days) when sent to a real date column. */
+export function monthEndDate(monthKeyStr: string): string {
+  return `${monthKeyStr}-${String(lastDayOfMonth(monthKeyStr)).padStart(2, "0")}`;
+}

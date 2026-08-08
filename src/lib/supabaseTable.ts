@@ -40,6 +40,13 @@ export function useTable<Row>(table: string, build?: Build, deps: unknown[] = []
 
   useEffect(() => {
     let cancelled = false;
+    // deps changed (e.g. navigating months) means the *previous* rows belong to a different
+    // query scope — filtering them against the new scope's bounds elsewhere (like the
+    // calendar's month-range check) would silently produce wrong numbers, not just stale
+    // ones. Clear immediately so callers see "loading" instead of mismatched old data.
+    // notify()-triggered reloads (same deps, e.g. after adding a row) call load() directly
+    // without going through this branch, so they keep showing current data until it's replaced.
+    setData(undefined);
     function load() {
       fetchTable<Row>(table, buildRef.current)
         .then((rows) => {

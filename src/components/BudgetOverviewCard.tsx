@@ -4,11 +4,12 @@ import { useTransactions } from "../lib/transactions";
 import { computeBudgetCarryover, computeBudgetStatus, isBudgetItem } from "../lib/budgets";
 import { formatKRW } from "../lib/format";
 import { TAG_LABEL } from "../lib/categories";
+import { monthEndDate } from "../lib/date";
 
 export default function BudgetOverviewCard({ monthKey }: { monthKey: string }) {
   const [collapsed, setCollapsed] = useState(false);
   const fixedItems = useFixedItems();
-  const monthTx = useTransactions((q) => q.gte("date", `${monthKey}-01`).lte("date", `${monthKey}-31`), [monthKey]);
+  const monthTx = useTransactions((q) => q.gte("date", `${monthKey}-01`).lte("date", monthEndDate(monthKey)), [monthKey]);
   const allTx = useTransactions();
 
   const budgetItems = (fixedItems ?? []).filter(

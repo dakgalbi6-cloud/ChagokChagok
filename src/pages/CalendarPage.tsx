@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { buildMonthGrid, dayjs, monthKey, todayStr, WEEKDAY_LABELS } from "../lib/date";
+import { buildMonthGrid, dayjs, monthEndDate, monthKey, todayStr, WEEKDAY_LABELS } from "../lib/date";
 import { ensureFixedTransactionsForMonth, useFixedItems } from "../lib/fixedItems";
 import { useTransactions } from "../lib/transactions";
 import { getRange } from "../lib/dashboardRange";
@@ -30,7 +30,7 @@ export default function CalendarPage() {
     ensureFixedTransactionsForMonth(mKey);
   }, [mKey]);
 
-  const monthTx = useTransactions((q) => q.gte("date", `${mKey}-01`).lte("date", `${mKey}-31`), [mKey]);
+  const monthTx = useTransactions((q) => q.gte("date", `${mKey}-01`).lte("date", monthEndDate(mKey)), [mKey]);
   const fixedItems = useFixedItems();
 
   // Widened by a month so income flagged "다음 달 생활비 기준" (funds next month) can be pulled in
@@ -38,7 +38,7 @@ export default function CalendarPage() {
   // must keep showing each transaction on its real date.
   const prevMonthKey = monthKey(month.subtract(1, "month"));
   const incomeWideTx = useTransactions(
-    (q) => q.gte("date", `${prevMonthKey}-01`).lte("date", `${mKey}-31`),
+    (q) => q.gte("date", `${prevMonthKey}-01`).lte("date", monthEndDate(mKey)),
     [prevMonthKey, mKey]
   );
 
@@ -62,7 +62,7 @@ export default function CalendarPage() {
     }
     // Income counts toward the month it funds, not necessarily the month it landed in — a paycheck
     // marked "다음 달 생활비 기준" shifts forward one month, so this reads from the widened query.
-    const income = filterTxForBudgetRange(incomeWideTx ?? [], fixedItems ?? [], `${mKey}-01`, `${mKey}-31`)
+    const income = filterTxForBudgetRange(incomeWideTx ?? [], fixedItems ?? [], `${mKey}-01`, monthEndDate(mKey))
       .filter((t) => t.type === "income")
       .reduce((s, t) => s + t.amount, 0);
     // Fixed expense is the committed total (flat bills + every active budget's cap), not what's

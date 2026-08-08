@@ -41,7 +41,9 @@ create table if not exists transactions (
   memo text not null default '',
   tag text not null check (tag in ('husband', 'wife', 'joint')),
   is_fixed boolean not null default false,
-  fixed_item_id integer references fixed_items (id) on delete set null,
+  -- cascade: a fixed item's auto-generated transactions are its calendar footprint, not
+  -- independent records — deleting the fixed item should make them disappear, not orphan them.
+  fixed_item_id integer references fixed_items (id) on delete cascade,
   -- budget_item_id set -> explicit budget link; budget_item_id null + budget_opt_out true ->
   -- explicitly excluded from budget matching; both null/false -> auto category match.
   -- (Dexie modeled this as number | null | undefined on one field; Postgres needs the two

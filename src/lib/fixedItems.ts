@@ -76,11 +76,14 @@ export async function deleteFixedItem(id: number): Promise<void> {
   const { error } = await supabase.from(TABLE).delete().eq("id", id);
   if (error) throw error;
   notify(TABLE);
+  // The DB cascade-deletes this item's auto-generated transactions; tell transaction
+  // readers (calendar, dashboard, ...) to refetch so they drop off screen immediately.
+  notify("transactions");
 }
 
-// A partial unique index on transactions(fixed_item_id, date) where is_fixed makes this
-// upsert idempotent, so concurrent calls (e.g. React StrictMode's double effect invocation)
-// can't generate a duplicate row for the same item+month without needing a client transaction.
+// A unique index on transactions(fixed_item_id, date) makes this upsert idempotent, so
+// concurrent calls (e.g. React StrictMode's double effect invocation) can't generate a
+// duplicate row for the same item+month without needing a client transaction.
 export async function ensureFixedTransactionsForMonth(monthKeyStr: string) {
   const allItems = await fetchFixedItems();
   const activeItems = allItems.filter((it) => it.active && !(it.budgetCategories && it.budgetCategories.length > 0));
