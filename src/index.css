@@ -146,7 +146,9 @@ textarea {
   background: var(--surface-1);
   color: var(--text-primary);
   padding: 0.55rem 0.75rem;
-  font-size: 0.875rem;
+  /* iOS Safari auto-zooms the page on focus for any input/select/textarea below 16px —
+     and never zooms back out on blur, which is the "stays zoomed in" bug. 1rem sidesteps it. */
+  font-size: 1rem;
   outline: none;
 }
 .input:focus,

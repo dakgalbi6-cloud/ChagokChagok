@@ -16,7 +16,7 @@ export default function AmountInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder="0"
         autoFocus={autoFocus}
-        className="min-w-0 flex-1 border-none bg-transparent p-0 text-right text-sm text-[var(--text-primary)] outline-none"
+        className="min-w-0 flex-1 border-none bg-transparent p-0 text-right text-base text-[var(--text-primary)] outline-none"
       />
       <span className="shrink-0 text-sm text-[var(--text-muted)]">원</span>
     </div>
