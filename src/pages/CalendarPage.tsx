@@ -66,7 +66,7 @@ export default function CalendarPage() {
       .filter((t) => t.type === "income")
       .reduce((s, t) => s + t.amount, 0);
     // Fixed expense is the committed total (flat bills + every active budget's cap), not what's
-    // actually been spent so far — so it reads the same all month, matching 고정 지출/수입 화면.
+    // actually been spent so far — so it reads the same all month, matching 고정 지출/월별 수입 화면.
     const fixedExpense = totalFixedExpenseFor(fixedItems ?? [], mKey);
     return { income, fixedExpense, varExpense, net: income - fixedExpense - varExpense };
   }, [monthTx, incomeWideTx, fixedItems, mKey]);

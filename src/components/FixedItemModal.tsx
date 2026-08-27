@@ -144,7 +144,18 @@ export default function FixedItemModal({
 
   return (
     <>
-    <Modal onClose={onClose} title={editing ? "고정 항목 수정" : "고정 항목 추가"}>
+    <Modal
+      onClose={onClose}
+      title={
+        type === "income"
+          ? editing
+            ? "월별 수입 수정"
+            : "월별 수입 추가"
+          : editing
+            ? "고정 항목 수정"
+            : "고정 항목 추가"
+      }
+    >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -167,7 +178,7 @@ export default function FixedItemModal({
                 : "border-[var(--border)] text-[var(--text-secondary)]"
             }`}
           >
-            고정 수입
+            월별 수입
           </button>
         </div>
 

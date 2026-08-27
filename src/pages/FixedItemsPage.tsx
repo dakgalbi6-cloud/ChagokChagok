@@ -41,7 +41,7 @@ export default function FixedItemsPage() {
     <div className="flex flex-col gap-4">
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <h1 className="text-base font-bold">고정 지출/수입 관리</h1>
+          <h1 className="text-base font-bold">고정 지출/월별 수입 관리</h1>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             매달 지정한 날짜에 캘린더·대시보드에 자동으로 반영돼요. 예산형 항목은 실제 지출로 차감돼요.
           </p>
@@ -51,13 +51,13 @@ export default function FixedItemsPage() {
           onClick={openAdd}
           className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
         >
-          + 고정 항목 추가
+          + 항목 추가
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="card p-4">
-          <div className="text-xs text-[var(--text-muted)]">월 고정 수입 합계</div>
+          <div className="text-xs text-[var(--text-muted)]">월별 수입 합계</div>
           <div className="mt-1 text-lg font-bold" style={{ color: "var(--income)" }}>
             {formatKRW(totalFixedIncome)}
           </div>
@@ -70,7 +70,7 @@ export default function FixedItemsPage() {
         </div>
       </div>
 
-      <FixedGroup title="고정 수입" items={incomeItems} onEdit={openEdit} onToggle={toggleActive} accent="var(--income)" />
+      <FixedGroup title="월별 수입" items={incomeItems} onEdit={openEdit} onToggle={toggleActive} accent="var(--income)" />
       <FixedGroup title="고정 지출" items={flatExpenseItems} onEdit={openEdit} onToggle={toggleActive} accent="var(--expense)" />
       <FixedGroup
         title="예산형 고정 지출"
