@@ -6,7 +6,8 @@ const NAV_ITEMS = [
   { to: "/", label: "캘린더", end: true },
   { to: "/dashboard", label: "대시보드" },
   { to: "/flow", label: "자금흐름" },
-  { to: "/fixed", label: "고정 지출/수입" },
+  { to: "/fixed", label: "고정 지출/월별 수입" },
+  { to: "/category", label: "카테고리" },
 ];
 
 export default function Layout() {

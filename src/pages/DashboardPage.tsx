@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTransactions } from "../lib/transactions";
 import { useFixedItems } from "../lib/fixedItems";
 import { dayjs } from "../lib/date";
@@ -195,7 +196,12 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="card p-4">
-          <h2 className="mb-3 text-sm font-bold">카테고리별 지출</h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-bold">카테고리별 지출</h2>
+            <Link to="/category" className="text-xs font-medium text-[var(--accent)]">
+              전체보기 →
+            </Link>
+          </div>
           <RankedBarList items={categoryBreakdown} color="var(--expense)" />
         </div>
         {tagFilter === "all" && (

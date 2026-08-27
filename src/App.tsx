@@ -7,6 +7,7 @@ import CalendarPage from "./pages/CalendarPage";
 import DashboardPage from "./pages/DashboardPage";
 import FlowPage from "./pages/FlowPage";
 import FixedItemsPage from "./pages/FixedItemsPage";
+import CategoryPage from "./pages/CategoryPage";
 
 function App() {
   useEffect(() => {
@@ -22,6 +23,7 @@ function App() {
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="flow" element={<FlowPage />} />
             <Route path="fixed" element={<FixedItemsPage />} />
+            <Route path="category" element={<CategoryPage />} />
           </Route>
         </Routes>
       </TransactionModalProvider>

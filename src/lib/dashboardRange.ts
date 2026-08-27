@@ -82,6 +82,33 @@ export function shiftAnchor(periodType: PeriodType, anchor: Dayjs, dir: 1 | -1):
   return anchor.add(dir * 6, "year");
 }
 
+export interface SinglePeriod {
+  start: string; // YYYY-MM-DD inclusive
+  end: string; // YYYY-MM-DD inclusive
+  label: string;
+}
+
+// A different shape than getRange()/shiftAnchor() on purpose: those build a set of trend-chart
+// buckets across a wider window (e.g. "month" mode spans the whole year, one bucket per month).
+// This is for browsing exactly one day/week/month/year at a time, à la CalendarPage's day/week/
+// month scope — prev/next moves by that same unit, not by the wider window.
+export function singlePeriod(periodType: PeriodType, anchor: Dayjs): SinglePeriod {
+  if (periodType === "day") return { start: D(anchor), end: D(anchor), label: anchor.format("YYYY년 M월 D일 (ddd)") };
+  if (periodType === "week") {
+    const start = anchor.startOf("week");
+    const end = anchor.endOf("week");
+    return { start: D(start), end: D(end), label: `${start.format("YYYY년 M/D")} ~ ${end.format("M/D")}` };
+  }
+  if (periodType === "month") {
+    return { start: D(anchor.startOf("month")), end: D(anchor.endOf("month")), label: anchor.format("YYYY년 M월") };
+  }
+  return { start: D(anchor.startOf("year")), end: D(anchor.endOf("year")), label: anchor.format("YYYY년") };
+}
+
+export function shiftSinglePeriod(periodType: PeriodType, anchor: Dayjs, dir: 1 | -1): Dayjs {
+  return anchor.add(dir, periodType);
+}
+
 // Full, unambiguous label for a bucket — used in chart tooltips where space isn't tight.
 export function bucketTooltipLabel(periodType: PeriodType, bucket: Bucket): string {
   const start = dayjs(bucket.start);
